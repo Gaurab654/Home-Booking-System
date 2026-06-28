@@ -6,10 +6,10 @@ exports.getLogin = (req, res, next) => {
   res.render("auth/login", {
     pageTitle: "Login",
     currentPage: "login",
-    isLoggedIn: false,
+    isLoggedIn: req.isLoggedIn,
     errors: [],
     oldInput: { email: "" },
-    user: {},
+    user: req.user || {},
   });
 };
 
@@ -17,10 +17,10 @@ exports.getSignup = (req, res, next) => {
   res.render("auth/signup", {
     pageTitle: "Signup",
     currentPage: "signup",
-    isLoggedIn: false,
+    isLoggedIn: req.isLoggedIn,
     errors: [],
     oldInput: { firstName: "", lastName: "", email: "", userType: "" },
-    user: {},
+    user: req.user || {},
   });
 };
 
@@ -82,14 +82,15 @@ exports.postSignup = [
   (req, res, next) => {
     const { firstName, lastName, email, password, userType } = req.body;
     const errors = validationResult(req);
+
     if (!errors.isEmpty()) {
       return res.status(422).render("auth/signup", {
         pageTitle: "Signup",
         currentPage: "signup",
-        isLoggedIn: false,
+        isLoggedIn: req.isLoggedIn,
         errors: errors.array().map((err) => err.msg),
         oldInput: { firstName, lastName, email, password, userType },
-        user: {},
+        user: req.user || {},
       });
     }
 
@@ -112,10 +113,10 @@ exports.postSignup = [
         return res.status(422).render("auth/signup", {
           pageTitle: "Signup",
           currentPage: "signup",
-          isLoggedIn: false,
+          isLoggedIn: req.isLoggedIn,
           errors: [err.message],
           oldInput: { firstName, lastName, email, userType },
-          user: {},
+          user: req.user || {},
         });
       });
   },
@@ -124,6 +125,7 @@ exports.postSignup = [
 exports.postLogin = async (req, res, next) => {
   const { email, password } = req.body;
   const user = await User.findOne({ email });
+
   if (!user) {
     return res.status(422).render("auth/login", {
       pageTitle: "Login",
@@ -131,7 +133,7 @@ exports.postLogin = async (req, res, next) => {
       isLoggedIn: false,
       errors: ["User does not exist"],
       oldInput: { email },
-      user: {},
+      user: {}, // Can stay empty on failed login
     });
   }
 
@@ -143,15 +145,28 @@ exports.postLogin = async (req, res, next) => {
       isLoggedIn: false,
       errors: ["Invalid Password"],
       oldInput: { email },
-      user: {},
+      user: {}, // Can stay empty on failed login
     });
   }
 
-  req.session.isLoggedIn = true;
-  req.session.user = user;
-  await req.session.save();
+  // Successful login
+  const sessionUser = {
+    _id: user._id.toString(),
+    firstName: user.firstName,
+    lastName: user.lastName,
+    email: user.email,
+    userType: user.userType,
+  };
 
-  res.redirect("/");
+  req.session.isLoggedIn = true;
+  req.session.user = sessionUser;
+  req.session.save((err) => {
+    if (err) {
+      return next(err);
+    }
+
+    res.redirect("/");
+  });
 };
 
 exports.postLogout = (req, res, next) => {

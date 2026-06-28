@@ -9,7 +9,7 @@ exports.getIndex = (req, res, next) => {
       pageTitle: "Homes",
       currentPage: "index",
       isLoggedIn: req.isLoggedIn,
-      user: req.session.user,
+      user: req.user,
     });
   });
 };
@@ -21,7 +21,7 @@ exports.getHomes = (req, res, next) => {
       pageTitle: "Homes List",
       currentPage: "Home",
       isLoggedIn: req.isLoggedIn,
-      user: req.session.user,
+      user: req.user,
     });
   });
 };
@@ -31,7 +31,7 @@ exports.getBookings = (req, res, next) => {
     pageTitle: "My Bookings",
     currentPage: "bookings",
     isLoggedIn: req.isLoggedIn,
-    user: req.session.user,
+    user: req.user,
   });
 };
 
@@ -43,7 +43,7 @@ exports.getFavouriteList = async (req, res, next) => {
     pageTitle: "My Favourites",
     currentPage: "favourites",
     isLoggedIn: req.isLoggedIn,
-    user: req.session.user,
+    user: req.user,
   });
 };
 
@@ -81,7 +81,7 @@ exports.getHomeDetails = (req, res, next) => {
         pageTitle: "Home Detail",
         currentPage: "Home",
         isLoggedIn: req.isLoggedIn,
-        user: req.session.user,
+        user: req.user,
       });
     }
   });
